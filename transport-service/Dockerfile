@@ -9,6 +9,6 @@ FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 COPY --from=build /workspace/target/transport-service.jar app.jar
 RUN mkdir -p /app/uploads
-EXPOSE 8082
+EXPOSE 8091
 ENTRYPOINT ["java","-jar","app.jar"]
 

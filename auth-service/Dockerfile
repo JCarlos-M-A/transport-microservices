@@ -8,6 +8,6 @@ RUN mvn -B -q -DskipTests package
 FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 COPY --from=build /workspace/target/auth-service.jar app.jar
-EXPOSE 8081
+EXPOSE 8090
 ENTRYPOINT ["java","-jar","app.jar"]
 
