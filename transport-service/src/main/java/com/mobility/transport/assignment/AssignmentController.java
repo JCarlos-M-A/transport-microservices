@@ -1,0 +1,51 @@
+package com.mobility.transport.assignment;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/assignments")
+@RequiredArgsConstructor
+@Tag(name = "Asignaciones", description = "Asignación de órdenes y carga de documentos del conductor")
+public class AssignmentController {
+    private final AssignmentService assignmentService;
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Asignar conductor a una orden", description = "Crea una asignación si la orden está en CREATED, el conductor está activo y no tiene otra orden activa.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Asignación creada"),
+            @ApiResponse(responseCode = "400", description = "La asignación incumple una regla de negocio o los datos son inválidos"),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido"),
+            @ApiResponse(responseCode = "404", description = "Orden o conductor no encontrado")
+    })
+    public AssignmentResponseDTO assign(@Valid @RequestBody CreateAssignmentRequestDTO request) {
+        return assignmentService.assign(request.orderId(), request.driverId());
+    }
+
+    @PostMapping("/{orderId}/attachments")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Agregar archivo a una asignación", description = "Agrega un único PDF o una única imagen PNG/JPG de hasta 10 MB a la asignación de la orden.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Archivo agregado"),
+            @ApiResponse(responseCode = "400", description = "Archivo, tipo o regla de adjuntos inválida"),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido"),
+            @ApiResponse(responseCode = "404", description = "No existe una asignación para la orden indicada")
+    })
+    public AttachmentResponseDTO attach(
+            @PathVariable UUID orderId,
+            @RequestParam AttachmentType type,
+            @RequestParam("file") MultipartFile file) {
+        return assignmentService.attach(orderId, type, file);
+    }
+}
+
