@@ -15,7 +15,7 @@ API REST de gestión de órdenes de transporte dividida en dos servicios Spring 
 
 ## Ejecutar con Docker
 
-1. Copia `.env.example` a `.env` y cambia las credenciales.
+1. Copia `.env.example` a `.env` y cambia las credenciales asi como la generacion del JWT_SECRET.
 2. Ejecuta:
 
 ```bash
@@ -30,12 +30,12 @@ docker compose up --build
 
 ```bash
 # Obtener JWT
-curl -X POST http://localhost:8090/api/auth/login \
+  POST http://localhost:8090/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"admin","password":"admin123"}'
 
-# Crear orden (usar el token devuelto)
-curl -X POST http://localhost:8091/api/orders \
+# Crear y listar (usar el token devuelto)
+  POST http://localhost:8091/api/orders \
   -H "Authorization: Bearer <JWT>" \
   -H "Content-Type: application/json" \
   -d '{"origin":"Mexico","destination":"Toluca"}'
