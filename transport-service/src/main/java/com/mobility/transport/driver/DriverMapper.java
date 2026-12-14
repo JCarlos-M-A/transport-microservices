@@ -5,8 +5,10 @@ public final class DriverMapper {
     }
 
     public static DriverResponseDTO toResponse(Driver driver) {
-        return new DriverResponseDTO(driver.getId(), driver.getName(),
-                driver.getLicenseNumber(), driver.isActive());
+        return new DriverResponseDTO( driver.getId()
+                                    , driver.getName()
+                                    , driver.getLicenseNumber()
+                                    , driver.isActive() );
     }
 }
 

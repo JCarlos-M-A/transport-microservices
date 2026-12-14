@@ -1,4 +1,4 @@
-package com.mobility.transport.assignment;
+package com.mobility.transport.assignment.dtos;
 
 import jakarta.validation.constraints.NotNull;
 

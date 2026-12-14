@@ -1,6 +1,7 @@
 package com.mobility.transport.assignment;
 
 import com.mobility.transport.assignment.dtos.AssignmentListResponseDTO;
+import com.mobility.transport.assignment.dtos.AssignmentResponseDTO;
 import com.mobility.transport.common.InvalidRequestException;
 import com.mobility.transport.driver.Driver;
 import com.mobility.transport.driver.DriverRepository;

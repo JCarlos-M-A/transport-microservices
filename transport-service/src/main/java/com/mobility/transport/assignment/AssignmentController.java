@@ -1,6 +1,9 @@
 package com.mobility.transport.assignment;
 
 import com.mobility.transport.assignment.dtos.AssignmentListResponseDTO;
+import com.mobility.transport.assignment.dtos.AssignmentResponseDTO;
+import com.mobility.transport.assignment.dtos.AttachmentResponseDTO;
+import com.mobility.transport.assignment.dtos.CreateAssignmentRequestDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
