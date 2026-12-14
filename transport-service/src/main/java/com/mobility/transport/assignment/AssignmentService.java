@@ -1,5 +1,6 @@
 package com.mobility.transport.assignment;
 
+import com.mobility.transport.assignment.dtos.AssignmentListResponseDTO;
 import com.mobility.transport.common.InvalidRequestException;
 import com.mobility.transport.common.ResourceNotFoundException;
 import com.mobility.transport.driver.Driver;
@@ -59,6 +60,22 @@ public class AssignmentService {
         return attach(orderId, AttachmentType.IMAGE, file);
     }
 
+    public List<AssignmentListResponseDTO> list() {
+        return assignmentRepository.findAll()
+                .stream()
+                .map(assignment -> AssignmentMapper.toListResponse(
+                        assignment,
+                        attachmentFileName(assignment, AttachmentType.PDF),
+                        attachmentFileName(assignment, AttachmentType.IMAGE)))
+                .toList();
+    }
+
+    private String attachmentFileName(Assignment assignment, AttachmentType type) {
+        return attachmentRepository.findByAssignmentIdAndType(assignment.getId(), type)
+                .map(Attachment::getOriginalName)
+                .orElse(null);
+    }
+
     private AttachmentResponseDTO attach(UUID orderId, AttachmentType type, MultipartFile file) {
         Assignment assignment = assignmentRepository.findByOrderId(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("No existe una asignación para la orden: " + orderId));
@@ -76,4 +93,3 @@ public class AssignmentService {
         return AssignmentMapper.toResponse(attachmentRepository.save(attachment));
     }
 }
-

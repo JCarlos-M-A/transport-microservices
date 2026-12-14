@@ -1,5 +1,6 @@
 package com.mobility.transport.assignment;
 
+import com.mobility.transport.assignment.dtos.AssignmentListResponseDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -7,9 +8,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -31,8 +34,18 @@ public class AssignmentController {
     public AssignmentResponseDTO assign(@Valid @RequestBody CreateAssignmentRequestDTO request) {
         return assignmentService.assign(request.orderId(), request.driverId());
     }
-
-    @PostMapping("/{orderId}/attachments/pdf")
+    
+    @GetMapping
+    @Operation(summary = "Listar asignaciones", description = "Permite listar asignaciones.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Lista de asignaciones"),
+    })
+    public List<AssignmentListResponseDTO> list() {
+        return assignmentService.list();
+    }
+    
+    @PostMapping(value = "/{orderId}/attachments/pdf",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Agregar PDF a una asignación", description = "Agrega un único PDF de hasta 10 MB a la asignación de la orden.")
     @ApiResponses({
@@ -43,11 +56,12 @@ public class AssignmentController {
     })
     public AttachmentResponseDTO attachPdf(
             @PathVariable UUID orderId,
-            @RequestParam("file") MultipartFile file) {
+            @RequestPart("file") MultipartFile file) {
         return assignmentService.attachPdf(orderId, file);
     }
 
-    @PostMapping("/{orderId}/attachments/image")
+    @PostMapping(value = "/{orderId}/attachments/image",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Agregar imagen a una asignación", description = "Agrega una única imagen PNG/JPG de hasta 10 MB a la asignación de la orden.")
     @ApiResponses({
@@ -58,7 +72,7 @@ public class AssignmentController {
     })
     public AttachmentResponseDTO attachImage(
             @PathVariable UUID orderId,
-            @RequestParam("file") MultipartFile file) {
+            @RequestPart("file") MultipartFile file) {
         return assignmentService.attachImage(orderId, file);
     }
 }

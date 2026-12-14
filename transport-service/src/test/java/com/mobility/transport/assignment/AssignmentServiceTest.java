@@ -1,5 +1,6 @@
 package com.mobility.transport.assignment;
 
+import com.mobility.transport.assignment.dtos.AssignmentListResponseDTO;
 import com.mobility.transport.common.InvalidRequestException;
 import com.mobility.transport.driver.Driver;
 import com.mobility.transport.driver.DriverRepository;
@@ -14,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -122,6 +124,27 @@ class AssignmentServiceTest {
         verify(fileStorageService).store(eq(file), eq(AttachmentType.IMAGE));
     }
 
+    @Test
+    void listsAssignmentsWithAttachmentFileNames() {
+        UUID assignmentId = UUID.randomUUID();
+        Assignment assignment = assignment();
+        assignment.setId(assignmentId);
+        assignment.setOrder(order(OrderStatus.CREATED));
+        assignment.setDriver(driver(true));
+        Attachment pdf = attachment(AttachmentType.PDF, "documento.pdf");
+        Attachment image = attachment(AttachmentType.IMAGE, "foto.jpg");
+        when(assignmentRepository.findAll()).thenReturn(List.of(assignment));
+        when(attachmentRepository.findByAssignmentIdAndType(assignmentId, AttachmentType.PDF))
+                .thenReturn(Optional.of(pdf));
+        when(attachmentRepository.findByAssignmentIdAndType(assignmentId, AttachmentType.IMAGE))
+                .thenReturn(Optional.of(image));
+
+        AssignmentListResponseDTO response = assignmentService.list().get(0);
+
+        assertThat(response.pdfFileName()).isEqualTo("documento.pdf");
+        assertThat(response.imageFileName()).isEqualTo("foto.jpg");
+    }
+
     private Order order(OrderStatus status) {
         Order order = new Order();
         order.setId(UUID.randomUUID());
@@ -144,6 +167,13 @@ class AssignmentServiceTest {
         Assignment assignment = new Assignment();
         assignment.setId(UUID.randomUUID());
         return assignment;
+    }
+
+    private Attachment attachment(AttachmentType type, String originalName) {
+        Attachment attachment = new Attachment();
+        attachment.setType(type);
+        attachment.setOriginalName(originalName);
+        return attachment;
     }
 }
 
