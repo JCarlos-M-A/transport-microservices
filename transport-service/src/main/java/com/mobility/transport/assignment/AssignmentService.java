@@ -50,7 +50,16 @@ public class AssignmentService {
     }
 
     @Transactional
-    public AttachmentResponseDTO attach(UUID orderId, AttachmentType type, MultipartFile file) {
+    public AttachmentResponseDTO attachPdf(UUID orderId, MultipartFile file) {
+        return attach(orderId, AttachmentType.PDF, file);
+    }
+
+    @Transactional
+    public AttachmentResponseDTO attachImage(UUID orderId, MultipartFile file) {
+        return attach(orderId, AttachmentType.IMAGE, file);
+    }
+
+    private AttachmentResponseDTO attach(UUID orderId, AttachmentType type, MultipartFile file) {
         Assignment assignment = assignmentRepository.findByOrderId(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("No existe una asignación para la orden: " + orderId));
         if (attachmentRepository.existsByAssignmentIdAndType(assignment.getId(), type)) {

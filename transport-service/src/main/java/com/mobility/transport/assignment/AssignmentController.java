@@ -32,20 +32,34 @@ public class AssignmentController {
         return assignmentService.assign(request.orderId(), request.driverId());
     }
 
-    @PostMapping("/{orderId}/attachments")
+    @PostMapping("/{orderId}/attachments/pdf")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Agregar archivo a una asignación", description = "Agrega un único PDF o una única imagen PNG/JPG de hasta 10 MB a la asignación de la orden.")
+    @Operation(summary = "Agregar PDF a una asignación", description = "Agrega un único PDF de hasta 10 MB a la asignación de la orden.")
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Archivo agregado"),
-            @ApiResponse(responseCode = "400", description = "Archivo, tipo o regla de adjuntos inválida"),
+            @ApiResponse(responseCode = "201", description = "PDF agregado"),
+            @ApiResponse(responseCode = "400", description = "Archivo PDF o regla de adjuntos inválida"),
             @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido"),
             @ApiResponse(responseCode = "404", description = "No existe una asignación para la orden indicada")
     })
-    public AttachmentResponseDTO attach(
+    public AttachmentResponseDTO attachPdf(
             @PathVariable UUID orderId,
-            @RequestParam AttachmentType type,
             @RequestParam("file") MultipartFile file) {
-        return assignmentService.attach(orderId, type, file);
+        return assignmentService.attachPdf(orderId, file);
+    }
+
+    @PostMapping("/{orderId}/attachments/image")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Agregar imagen a una asignación", description = "Agrega una única imagen PNG/JPG de hasta 10 MB a la asignación de la orden.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Imagen agregada"),
+            @ApiResponse(responseCode = "400", description = "Archivo de imagen o regla de adjuntos inválida"),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido"),
+            @ApiResponse(responseCode = "404", description = "No existe una asignación para la orden indicada")
+    })
+    public AttachmentResponseDTO attachImage(
+            @PathVariable UUID orderId,
+            @RequestParam("file") MultipartFile file) {
+        return assignmentService.attachImage(orderId, file);
     }
 }
 
